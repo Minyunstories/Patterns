@@ -1,0 +1,15 @@
+:root { color-scheme: dark; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+body { margin: 0; background: #0c1118; color: #e8ecf2; }
+.pg { min-height: 100vh; padding: 24px 16px; display: flex; justify-content: flex-start; }
+.pg-panel { align-self: flex-start; width: min(560px, 100%); background: rgba(12, 17, 24, 0.88); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; padding: 18px; display: grid; gap: 14px; align-content: start; }
+h1 { margin: 0; font-size: 22px; }
+.pg-muted { color: #9aa5b5; margin: 0; font-size: 13px; }
+.pg-bgs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pg-bgs button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.pg-bgs button[aria-pressed='true'] { border-color: #a594ff; }
+.pg-bgs input { width: 30px; height: 30px; border: none; background: none; padding: 0; }
+.pg-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pg-actions button { font: inherit; font-size: 13px; color: #e8ecf2; background: #a594ff33; border: 1px solid #a594ff; border-radius: 7px; padding: 6px 10px; cursor: pointer; }
+.pg-actions button:disabled { opacity: 0.4; cursor: default; }
+.pg-code { font-size: 11px; word-break: break-all; color: #9aa5b5; background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 7px; }
+@media (min-width: 900px) { .pg { padding: 40px; } }
