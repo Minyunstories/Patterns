@@ -19,7 +19,7 @@ Ohne Abhängigkeiten; der Editor ist optional und braucht React.
 ## Einbinden
 
 ```
-npm install github:Minyunstories/Patterns#v1.0.0
+npm install github:Minyunstories/Patterns#<commit>
 ```
 
 ```ts
@@ -66,4 +66,4 @@ npm test
 npm run build      # dist/ neu bauen – dist/ wird mit eingecheckt
 ```
 
-Neue Version: `version` in package.json erhöhen, `npm run build`, committen, Tag `vX.Y.Z` setzen und pushen. Die Apps ziehen die neue Version, wenn dort der Tag in package.json geändert wird.
+Die Apps binden einen festen Stand (Commit) ein, damit sich nichts ungefragt ändert. Neue Version: `version` in package.json erhöhen, `npm run build`, committen und pushen; in der App dann `npm install github:Minyunstories/Patterns#<neuer commit>`.

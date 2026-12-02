@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { PatternEditor } from '../src/react/index'
@@ -19,4 +20,10 @@ it('picks a preset, adds a layer and clears', () => {
   expect(spy.mock.lastCall?.[0].layers[1].shape).toBe('star')
   fireEvent.click(screen.getByText('Ohne'))
   expect(spy.mock.lastCall?.[0]).toBeNull()
+})
+
+it('marks the chosen preset, also after a save and load', () => {
+  render(<PatternEditor value={{ layers: [{ shape: 'hexgrid', cell: 30, stroke: 1.2, opacity: 0.1 }], seed: 1 }} onChange={() => {}} />)
+  expect(screen.getByRole('button', { name: 'Waben' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: 'Punkte' })).toHaveAttribute('aria-pressed', 'false')
 })

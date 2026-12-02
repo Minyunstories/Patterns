@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { encode } from '../codec.js'
 import { LAYOUT_NAMES, SHAPE_NAMES } from '../names.js'
 import { MAX_LAYERS, defaults, isColor, isMotif, normalizeLayer } from '../normalize.js'
 import { PRESETS, type Preset } from '../presets.js'
@@ -31,17 +32,20 @@ const STYLE = `
 .pt-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pt-label{color:var(--pt-muted);font-size:12px;margin:0}
 .pt-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
-.pt-preset{all:unset;cursor:pointer;display:grid;gap:3px;justify-items:stretch;font-size:11px;color:var(--pt-muted);text-align:center}
-.pt-preset>span:first-child{height:40px;border-radius:7px;border:1px solid var(--pt-line)}
-.pt-preset:focus-visible>span:first-child,.pt-preset[aria-pressed=true]>span:first-child{outline:2px solid var(--pt-accent);outline-offset:1px}
-.pt-tab,.pt-btn{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;background:var(--pt-field);border:1px solid var(--pt-line);font-size:13px;line-height:1.2}
-.pt-tab[aria-pressed=true]{border-color:var(--pt-accent);color:var(--pt-fg);background:color-mix(in srgb,var(--pt-accent) 22%,transparent)}
-.pt-tab:focus-visible,.pt-btn:focus-visible{outline:2px solid var(--pt-accent)}
-.pt-btn:disabled{opacity:.4;cursor:default}
+.pt-editor.pt-editor button.pt-preset{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:3px;justify-items:stretch;font-size:11px;color:var(--pt-muted);text-align:center;min-width:0}
+.pt-editor.pt-editor button.pt-preset>span:first-child{height:40px;border-radius:7px;border:1px solid var(--pt-line)}
+.pt-editor.pt-editor button.pt-preset:hover:not(:disabled){background:none;color:var(--pt-fg)}
+.pt-editor.pt-editor button.pt-preset:focus-visible>span:first-child,.pt-editor.pt-editor button.pt-preset[aria-pressed=true]>span:first-child{outline:2px solid var(--pt-accent);outline-offset:1px}
+.pt-editor.pt-editor button.pt-preset[aria-pressed=true]{color:var(--pt-fg)}
+.pt-editor.pt-editor button.pt-tab,.pt-editor.pt-editor button.pt-btn{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 10px;border-radius:7px;background:var(--pt-field);border:1px solid var(--pt-line);font-size:13px;line-height:1.2;color:var(--pt-fg)}
+.pt-editor.pt-editor button.pt-tab:hover:not(:disabled),.pt-editor.pt-editor button.pt-btn:hover:not(:disabled){background:var(--pt-field);border-color:var(--pt-accent)}
+.pt-editor.pt-editor button.pt-tab[aria-pressed=true]{border-color:var(--pt-accent);background:color-mix(in srgb,var(--pt-accent) 22%,transparent)}
+.pt-editor.pt-editor button.pt-tab:focus-visible,.pt-editor.pt-editor button.pt-btn:focus-visible{outline:2px solid var(--pt-accent)}
+.pt-editor.pt-editor button.pt-btn:disabled{opacity:.4;cursor:default}
 .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px}
 .pt-field{display:grid;gap:4px;min-width:0}
 .pt-field>span{display:flex;justify-content:space-between;color:var(--pt-muted);font-size:12px}
-.pt-field select,.pt-field input[type=text]{font:inherit;color:var(--pt-fg);background:var(--pt-field);border:1px solid var(--pt-line);border-radius:7px;padding:5px 8px;min-width:0}
+.pt-editor .pt-field select,.pt-editor .pt-field input[type=text]{min-height:0;font:inherit;color:var(--pt-fg);background:var(--pt-field);border:1px solid var(--pt-line);border-radius:7px;padding:5px 8px;min-width:0}
 .pt-field select option{background:#1b2230;color:#e8ecf2}
 .pt-field input[type=range]{width:100%;accent-color:var(--pt-accent)}
 .pt-color{display:flex;gap:6px}
@@ -107,7 +111,7 @@ export function PatternEditor({ value, onChange, background = '#2c3e57', presets
   const index = Math.min(picked, Math.max(0, layers.length - 1))
   const layer = layers[index] ? normalizeLayer(layers[index]) : null
   const tinted = useMemo(() => (color ? presets.map((p) => ({ ...p, pattern: { ...p.pattern, layers: p.pattern.layers.map((l) => ({ ...l, color })) } })) : presets), [presets, color])
-  const current = value ? JSON.stringify(value) : ''
+  const current = value && value.layers?.length ? encode(value) : ''
 
   const setLayers = (next: Layer[]) => onChange(next.length ? { ...value, layers: next } : allowNone ? null : { ...value, layers: next })
   const update = (patch: Partial<Layer>) => {
@@ -160,7 +164,7 @@ export function PatternEditor({ value, onChange, background = '#2c3e57', presets
               </button>
             )}
             {tinted.map((p) => (
-              <button key={p.id} type="button" className="pt-preset" aria-pressed={current === JSON.stringify(p.pattern)} onClick={() => (setPicked(0), onChange(p.pattern))}>
+              <button key={p.id} type="button" className="pt-preset" aria-pressed={current === encode(p.pattern)} onClick={() => (setPicked(0), onChange(p.pattern))}>
                 <span style={patternStyle(p.pattern, background)} />
                 <span>{p.name}</span>
               </button>
